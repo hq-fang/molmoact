@@ -156,11 +156,12 @@ class CustomLeRobotDataset(Dataset):
             "along with other images from different camera views as additional information, what is the action that the robot should take?"
         )
 
+        # Same wording as the released two-camera datasets, which is what the model was trained on
         answer = (
-            f"The depth map of the image is {depth}. "
-            f"The trajectory of the left end effector is {trace}. "
-            f"The trajectory of the right end effector is {trace}. "
-            f"Based on this information, the action that the robot should take is {action}."
+            f"The depth map of the first image is {depth}. "
+            f"The trajectory of the end effector in the first image is {trace}. "
+            f"Based on these information, along with other images from different camera views as "
+            f"additional information, the action that the robot should take is {action}."
         )
 
         annotation = None
@@ -176,7 +177,8 @@ class CustomLeRobotDataset(Dataset):
         )
 
         answer = (
-            f"Based on the image and the annotated trajectory of the end effector, "
+            f"Based on the first image and the annotated trajectory of the end effector, "
+            f"along with other images from different camera views as additional information, "
             f"the action that the robot should take is {action}."
         )
 
@@ -189,7 +191,7 @@ class CustomLeRobotDataset(Dataset):
 
         task = example['language_instruction']
         depth = example['depth']
-        trace = example['trace']
+        trace = example['trace'].replace(" ", "")  # the released datasets have no spaces in the trace
         action = json.loads(example['processed_action'])
 
         # gather all images
