@@ -25,7 +25,7 @@ def parse_args():
                     help="Key for action unnormalization, e.g., 'molmoact'.")
     ap.add_argument("--image_size", nargs=2, type=int, default=None, metavar=("WIDTH", "HEIGHT"),
                     help="Resize every image to this size first. It has to match the training images: "
-                         "use 320 240 for the mid-trained MolmoAct-7B-D and MolmoAct-7B-O checkpoints.")
+                         "the mid-training loader uses 320 240.")
     return ap.parse_args()
 
 
