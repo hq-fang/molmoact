@@ -474,8 +474,10 @@ class DatasetProcessor:
         if missing_fields:
             print(f"Adding missing fields: {missing_fields}")
             
+            # Only return the new fields: `x` holds the images as float tensors, and returning those would
+            # replace the image columns by nested lists of floats
             def add_fields(x):
-                result = {**x}
+                result = {}
                 if 'depth' not in x:
                     result['depth'] = ""
                 if 'trace' not in x:
@@ -515,8 +517,13 @@ class DatasetProcessor:
         # Phase 4: Process all frames with depth, traces, and actions
         print("Processing frames with all features...")
         dataset.reset_format()
+
+        def add_features(example, idx):
+            example = self.process_frame(example, idx, frame_lines, frame_processed_actions)
+            return {k: example[k] for k in ("depth", "trace", "processed_action")}
+
         processed_dataset = dataset.map(
-            lambda example, idx: self.process_frame(example, idx, frame_lines, frame_processed_actions),
+            add_features,
             with_indices=True,
             desc="Adding depth, trace, and action data",
             num_proc=1  
