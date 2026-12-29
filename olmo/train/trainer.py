@@ -599,7 +599,8 @@ class Trainer:
         barrier()
         torch.cuda.synchronize(self.device)
 
-        self.fsdp_model.save_pretrained(checkpoint_dir)
+        # Every rank has to take part in collecting the weights, but only one may write the files
+        self.fsdp_model.save_pretrained(checkpoint_dir, is_main_process=get_fs_local_rank() == 0)
 
         if save_and_remove:
             self.remove_checkpoints(current_checkpoints, num_checkpoints_to_keep)
