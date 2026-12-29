@@ -252,7 +252,7 @@ pip install einops torchvision accelerate vllm==0.8.5 transformers==4.52.1
 
 You can also refer to [MolmoAct Inference Setup](https://github.com/allenai/SimplerEnv?tab=readme-ov-file#molmoact-inference-setup).
 
-**Use the image size of the training data.** The number of image tokens depends on the image size, so a checkpoint should get images of the size it was trained on. The mid-training loader in this repository resizes every camera image to 320x240 (`olmo/data/robot_datasets.py`). For `allenai/MolmoAct-7B-D-0812`, pass `--image_size 320 240` to either script, or call `img.resize((320, 240), Image.BILINEAR)` in your own code: on 40 sampled frames of the mid-training data its action error was two to three times smaller than with the original 640x480 images. `allenai/MolmoAct-7B-O-0812` was not tested. The LIBERO scripts already resize their images, and a checkpoint you fine-tuned needs the image size of your own dataset.
+**Use the image size of the training data.** The number of image tokens depends on the image size, so a checkpoint should get images of the size it was trained on. The mid-training loader in this repository resizes every camera image to 320x240 (`olmo/data/robot_datasets.py`). For `allenai/MolmoAct-7B-D-0812` and `allenai/MolmoAct-7B-O-0812`, pass `--image_size 320 240` to either script, or call `img.resize((320, 240), Image.BILINEAR)` in your own code: on 100 sampled frames of the mid-training data the action error of both was about half of that with the original 640x480 images. The LIBERO scripts already resize their images, and a checkpoint you fine-tuned needs the image size of your own dataset.
 
 #### 4.1.5 Visualization
 
