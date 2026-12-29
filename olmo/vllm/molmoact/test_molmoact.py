@@ -23,6 +23,9 @@ def parse_args():
                     help="Task instruction string, e.g., 'close the box'.")
     ap.add_argument("--unnorm_key", required=True,
                     help="Key for action unnormalization, e.g., 'molmoact'.")
+    ap.add_argument("--image_size", nargs=2, type=int, default=None, metavar=("WIDTH", "HEIGHT"),
+                    help="Resize every image to this size first. It has to match the training images: "
+                         "use 320 240 for the mid-trained MolmoAct-7B-D and MolmoAct-7B-O checkpoints.")
     return ap.parse_args()
 
 
@@ -90,6 +93,8 @@ def main():
     # load images from paths, sequence matters
     img_paths = [Path(p) for p in args.images]
     imgs = [Image.open(p).convert("RGB") for p in img_paths]
+    if args.image_size is not None:
+        imgs = [img.resize(tuple(args.image_size), Image.BILINEAR) for img in imgs]
 
 
     inputs = [
