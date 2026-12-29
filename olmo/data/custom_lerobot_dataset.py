@@ -4,6 +4,7 @@ from io import BytesIO
 import os
 import ast
 import json
+import logging
 import datasets
 import numpy as np
 
@@ -11,9 +12,25 @@ from olmo.data.dataset import Dataset
 
 CAMERA_NAMES = ["image", "wrist_image"]
 
+log = logging.getLogger(__name__)
+
+
+def _is_processed(depth: str, processed_action: str) -> bool:
+    """Preprocessing writes an empty depth and/or "{}" as the action of a frame that it could not process"""
+    return bool(depth) and "chunked_action" in processed_action
+
+
 class CustomLeRobotDataset(Dataset):
     def __init__(self, path: str, high_res: bool = True, style: str = "demo", keep_in_memory: bool = False):
         self.dataset = datasets.load_from_disk(path, keep_in_memory=keep_in_memory)
+        n_total = len(self.dataset)
+        # In memory (this only keeps the indices), so that nothing is written next to the dataset
+        self.dataset = self.dataset.filter(
+            _is_processed, input_columns=["depth", "processed_action"], keep_in_memory=True)
+        if len(self.dataset) == 0:
+            raise ValueError(f"None of the {n_total} frames in {path} has both a depth and a processed action")
+        if len(self.dataset) < n_total:
+            log.warning(f"Skipping {n_total - len(self.dataset)} of {n_total} frames in {path} that were not processed")
         self.high_res = high_res
         self.style = style
 
