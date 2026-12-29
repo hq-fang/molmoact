@@ -146,41 +146,66 @@ class CustomLeRobotDataset(Dataset):
                 images.append(img)
         return images
 
-    def format_action_reasoning(self, task: str, depth: str, trace: str, action: str) -> Tuple:
+    def format_action_reasoning(self, task: str, depth: str, trace: str, action: str, n_images: int = 2) -> Tuple:
         question = (
             f"The task is {task}. What is the action that the robot should take. "
             f"To figure out the action that the robot should take to {task}, let's think through it step by step. "
-            "First, what is the depth map for the first image? "
-            "Second, what is the trajectory of the end effector in the first image? "
-            "Based on the depth map of the first image and the trajectory of the end effector in the first image, "
-            "along with other images from different camera views as additional information, what is the action that the robot should take?"
         )
 
-        # Same wording as the released two-camera datasets
-        answer = (
-            f"The depth map of the first image is {depth}. "
-            f"The trajectory of the end effector in the first image is {trace}. "
-            f"Based on these information, along with other images from different camera views as "
-            f"additional information, the action that the robot should take is {action}."
-        )
+        # Same wording as the released datasets, which differs between one camera and two cameras
+        if n_images == 1:
+            question += (
+                "First, what is the depth map for this image? "
+                "Second, what is the trajectory of the end effector? "
+                "Based on the depth map of the image and the trajectory of the end effector, "
+                "what is the action that the robot should take?"
+            )
+            answer = (
+                f"The depth map of the image is {depth}. "
+                f"The trajectory of the end effector is {trace}. "
+                f"Based on these information, the action that the robot should take is {action}."
+            )
+        else:
+            question += (
+                "First, what is the depth map for the first image? "
+                "Second, what is the trajectory of the end effector in the first image? "
+                "Based on the depth map of the first image and the trajectory of the end effector in the first image, "
+                "along with other images from different camera views as additional information, "
+                "what is the action that the robot should take?"
+            )
+            answer = (
+                f"The depth map of the first image is {depth}. "
+                f"The trajectory of the end effector in the first image is {trace}. "
+                "Based on these information, along with other images from different camera views as "
+                f"additional information, the action that the robot should take is {action}."
+            )
 
         annotation = None
 
         return question, answer, annotation
 
-    def format_trajectory_conditioned(self, task: str, trace: str, action: str) -> Tuple:
+    def format_trajectory_conditioned(self, task: str, trace: str, action: str, n_images: int = 2) -> Tuple:
 
-        question = (
-            f"The task is {task}. Notice that the trajectory of the end effector is annotated on the first image. "
-            "Based on the trajectory annotated on the image, along with other images from different camera views as "
-            "additional information, what is the action that the robot should take?"
-        )
-
-        answer = (
-            f"Based on the first image and the annotated trajectory of the end effector, "
-            f"along with other images from different camera views as additional information, "
-            f"the action that the robot should take is {action}."
-        )
+        if n_images == 1:
+            question = (
+                f"The task is {task}. Notice that the trajectory of the end effector is annotated on the image. "
+                "Based on the trajectory annotated on the image, what is the action that the robot should take?"
+            )
+            answer = (
+                "Based on the image and the annotated trajectory of the end effector, "
+                f"the action that the robot should take is {action}."
+            )
+        else:
+            question = (
+                f"The task is {task}. Notice that the trajectory of the end effector is annotated on the first image. "
+                "Based on the trajectory annotated on the image, along with other images from different camera views as "
+                "additional information, what is the action that the robot should take?"
+            )
+            answer = (
+                "Based on the first image and the annotated trajectory of the end effector, "
+                "along with other images from different camera views as additional information, "
+                f"the action that the robot should take is {action}."
+            )
 
         annotation = trace
 
@@ -201,9 +226,11 @@ class CustomLeRobotDataset(Dataset):
         r = rng.random_sample(1)[0]
 
         if r < 0.5:
-            question, answer, annotation = self.format_action_reasoning(task, depth, trace, action["chunked_action"])
+            question, answer, annotation = self.format_action_reasoning(
+                task, depth, trace, action["chunked_action"], len(image_out))
         else:
-            question, answer, annotation = self.format_trajectory_conditioned(task, trace, action["chunked_action"])
+            question, answer, annotation = self.format_trajectory_conditioned(
+                task, trace, action["chunked_action"], len(image_out))
         
         if annotation:
             annotation = ast.literal_eval(annotation)
