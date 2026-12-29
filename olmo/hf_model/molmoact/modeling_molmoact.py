@@ -1820,7 +1820,7 @@ class MolmoActForActionReasoning(MolmoActPreTrainedModel, GenerationMixin):
         self.model.transformer.wte = value
     
     def get_output_embeddings(self):
-        self.lm_head
+        return self.lm_head
 
     def set_output_embeddings(self, value: torch.nn.Module) -> None:
         self.lm_head = value

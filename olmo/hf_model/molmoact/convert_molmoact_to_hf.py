@@ -220,7 +220,8 @@ def convert_config(model_config: ModelConfig) -> MolmoActConfig:
         adapter_config=molmoact_adapter_config,
         llm_config=molmoact_llm_config,
         use_cache=True,
-        tie_word_embeddings=llm_config.weight_tying,
+        # a tied checkpoint gets its own lm_head weight (see convert_lm_head_and_prefix), so nothing is left to tie
+        tie_word_embeddings=False,
         image_patch_id=image_patch_id,
         initializer_range=llm_config.initializer_range,
         n_action_bins=model_config.n_action_bins,
