@@ -676,7 +676,7 @@ class DinoVisionTransformer(nn.Module):
         nn.init.normal_(self.patch_embedding.weight, std=0.02)
         self.transformer.reset_parameters()
 
-    def full_shard(self, *args, **kwargs):
+    def apply_fsdp2(self, *args, **kwargs):
         for block in self.transformer.resblocks:
             fully_shard(block, *args, **kwargs)
         fully_shard(self, *args, **kwargs)
