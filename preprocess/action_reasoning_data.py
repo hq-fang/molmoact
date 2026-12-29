@@ -521,6 +521,16 @@ class DatasetProcessor:
             desc="Adding depth, trace, and action data",
             num_proc=1  
         )
+
+        # Frames that failed above have no depth (and no action), they can't be used for training
+        n_total = len(processed_dataset)
+        processed_dataset = processed_dataset.filter(
+            lambda depth: bool(depth), input_columns=["depth"], desc="Removing failed frames")
+        n_failed = n_total - len(processed_dataset)
+        if n_failed == n_total:
+            raise RuntimeError(f"All {n_total} frames failed, see the errors above")
+        if n_failed:
+            print(f"Warning: removed {n_failed} of {n_total} frames that failed, see the errors above")
         
         # Save processed dataset
         if output_path is None:
