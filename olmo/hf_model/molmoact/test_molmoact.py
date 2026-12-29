@@ -22,6 +22,30 @@ def parse_args():
     return ap.parse_args()
 
 
+def build_prompt(instruction: str, n_images: int) -> str:
+    """The question of the training data, which differs between one camera and several cameras"""
+    prompt = (
+        f"The task is {instruction}. "
+        "What is the action that the robot should take. "
+        f"To figure out the action that the robot should take to {instruction}, "
+        "let's think through it step by step. "
+    )
+    if n_images == 1:
+        return prompt + (
+            "First, what is the depth map for this image? "
+            "Second, what is the trajectory of the end effector? "
+            "Based on the depth map of the image and the trajectory of the end effector, "
+            "what is the action that the robot should take?"
+        )
+    return prompt + (
+        "First, what is the depth map for the first image? "
+        "Second, what is the trajectory of the end effector in the first image? "
+        "Based on the depth map of the first image and the trajectory of the end effector in the first image, "
+        "along with other images from different camera views as additional information, "
+        "what is the action that the robot should take?"
+    )
+
+
 def main():
     args = parse_args()
     ckpt = args.checkpoint_dir
@@ -48,17 +72,7 @@ def main():
 
     # strictly follow this reasoning prompt
     # modify anything if there is a change in your training prompt
-    prompt = (
-        f"The task is {instruction}. "
-        "What is the action that the robot should take. "
-        f"To figure out the action that the robot should take to {instruction}, "
-        "let's think through it step by step. "
-        "First, what is the depth map for the first image? "
-        "Second, what is the trajectory of the end effector in the first image? "
-        "Based on the depth map of the first image and the trajectory of the end effector in the first image, "
-        "along with other images from different camera views as additional information, "
-        "what is the action that the robot should take?"
-    )
+    prompt = build_prompt(instruction, len(args.images))
 
     # apply chat template
     text = processor.apply_chat_template(

@@ -242,6 +242,8 @@ python3 -m olmo.vllm.molmoact.test_molmoact \
     --unnorm_key unnorm_key
 ```
 
+With one image, both scripts ask the question of the one-camera training data; with more, the one that names the first image and the other views. A fine-tuned checkpoint has to be asked the question it was trained with.
+
 Note on the gripper: the data processing in `preprocess/` stores the last action dimension as `1 - gripper`, and `parse_action` returns the stored value. For a checkpoint trained on data you processed with it, `1 - value` gives the gripper value of your dataset back if your values lie between 0 and 1. Other values are clipped: a gripper of -1 or 1, as in LIBERO, is stored as 1 or 0.
 
 Running inference could be performed on the provided docker, though it only requires the following dependencies:
