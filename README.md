@@ -6,8 +6,8 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/allenai/MolmoAct/blob/release/LICENSE">
-    <img alt="GitHub License" src="https://img.shields.io/github/license/allenai/OLMo">
+  <a href="https://github.com/allenai/molmoact/blob/main/LICENSE">
+    <img alt="GitHub License" src="https://img.shields.io/github/license/allenai/molmoact">
   </a>
   <a href="https://allenai.org/blog/molmoact">
     <img alt="Blog Post" src="https://img.shields.io/badge/MolmoAct-Blog-F0529C">
