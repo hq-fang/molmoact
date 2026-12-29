@@ -59,11 +59,11 @@
  5.1 [SimplerEnv](#51-simpler-env)  
  5.2 [LIBERO](#52-libero)  
  5.3 [Steer-SimplerEnv](#53-steer-simplerenv)  
- 5.4 [Real-world](#54-real-world)  
-7. [License and Use](#6-license-and-use)  
-8. [Model and Hardware Safety](#7-model-and-hardware-safety)  
-9. [Citation](#8-citation)  
-10. [Contacts](#9-contacts)
+ 5.4 [Zero-Shot Evaluation](#54-zero-shot-evaluation)  
+6. [License and Use](#6-license-and-use)  
+7. [Model and Hardware Safety](#7-model-and-hardware-safety)  
+8. [Citation](#8-citation)  
+9. [Contacts](#9-contacts)
 
 
 ## 1. Overview
@@ -218,8 +218,8 @@ Note that `checkpoint_dir` has to be the path to the **unsharded** checkpoint. U
 
 ```bash
 python3 -m scripts.convert_to_unsharded \
-    --checkpoint_dir /path/to/checkpoints/exp_name/stepXXX \
-    --output_dir /path/to/checkpoints/exp_name/stepXXX-unsharded
+    /path/to/checkpoints/exp_name/stepXXX \
+    /path/to/checkpoints/exp_name/stepXXX-unsharded
 ```
 
 Once we have the converted checkpoint, we can follow this example script [`olmo/hf_model/molmoact/test_molmoact.py`](./olmo/hf_model/molmoact/test_molmoact.py) to run inference:
@@ -232,7 +232,7 @@ python3 olmo/hf_model/molmoact/test_molmoact.py \
     --unnorm_key unnorm_key
 ```
 
-For vLLM inference, follow this example [`olmo/vllm/molmoact/test_molmoact.py`](./olmo/hf_model/molmoact/test_molmoact.py):
+For vLLM inference, follow this example [`olmo/vllm/molmoact/test_molmoact.py`](./olmo/vllm/molmoact/test_molmoact.py):
 
 ```bash
 python3 -m olmo.vllm.molmoact.test_molmoact \
@@ -241,6 +241,8 @@ python3 -m olmo.vllm.molmoact.test_molmoact \
     --instruction "task instruction" \
     --unnorm_key unnorm_key
 ```
+
+Note on the gripper: the data processing stores the last action dimension as `1 - gripper`, and `parse_action` returns that stored value without undoing it. If your dataset uses 0 = closed and 1 = open, a parsed value near 1 therefore means closed; convert it back with `1 - value` before you send it to the robot. The first six dimensions are returned in the units of your dataset.
 
 Running inference could be performed on the provided docker, though it only requires the following dependencies:
 
