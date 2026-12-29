@@ -26,9 +26,6 @@ import torch.distributed.checkpoint.state_dict as dist_cp_sd
 
 log = logging.getLogger(__name__)
 
-# Attention over sequences up to this length is taken for image pooling (2x2 patches by default)
-MAX_POOLING_LEN = 32
-
 
 class VisionBackboneType(StrEnum):
     openai = "openai"
@@ -122,10 +119,16 @@ def vit_activation_checkpoint_function(cfg: VitConfig):
 class ViTMultiHeadDotProductAttention(nn.Module):
     """MDPA for the image ViT"""
 
-    def __init__(self, config: VitConfig, use_bias: bool = True, input_dim=None, device=None):
+    def __init__(self, config: VitConfig, use_bias: bool = True, input_dim=None, device=None, use_math_kernel: bool = False):
+        """
+        :param use_math_kernel: always use the math kernel for `AttentionType.sdpa`. Needed for image pooling, which
+            attends to a few patches at a time in a batch of many thousands: the flash kernel can fail there with an
+            illegal memory access in the backward pass. The math kernel is as fast for such short sequences
+        """
         super().__init__()
         self.config = config
         self.use_bias = use_bias
+        self.use_math_kernel = use_math_kernel
 
         self.embed_dim = config.image_emb_dim
         self.num_heads = config.image_num_heads
@@ -217,11 +220,8 @@ class ViTMultiHeadDotProductAttention(nn.Module):
             attn_output = torch.einsum("...hqk,...khd->...qhd", attn_weights.to(xv.dtype), xv)
 
         elif self.config.attention_type == AttentionType.sdpa:
-            # Pooling attends to a few patches at a time, in a batch of many thousands. The flash kernel can fail there
-            # with an illegal memory access in the backward pass, so use the math kernel, which `init_process_group`
-            # turns off because it is slow. For such short sequences it is as fast as the others
-            is_pooling = max(xq.shape[1], xk.shape[1]) <= MAX_POOLING_LEN
-            with sdpa_kernel(SDPBackend.MATH) if is_pooling else nullcontext():
+            # Chosen here and not by the caller, so that it also holds when activation checkpointing runs this again
+            with sdpa_kernel(SDPBackend.MATH) if self.use_math_kernel else nullcontext():
                 attn_output = F.scaled_dot_product_attention(
                     xq.transpose(1, 2).contiguous(),
                     xk.transpose(1, 2).contiguous(),
