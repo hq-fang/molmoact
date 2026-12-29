@@ -137,7 +137,6 @@ class Point:
     def __init__(self):
         """Initialize Molmo for gripper detection."""
         self.point_at_gripper = point_at_gripper
-        self._temp_counter = 0
     
     def inference_point(self, image: Union[np.ndarray, Image.Image, str]) -> Optional[List[int]]:
         """Detect gripper point in image.
@@ -148,10 +147,6 @@ class Point:
         Returns:
             [x, y] coordinates of gripper point, or None if not found
         """
-
-        # Need to save temporarily
-        self._temp_counter += 1
-        
         if isinstance(image, np.ndarray):
             # Convert numpy to PIL
             if image.ndim == 3 and image.shape[2] == 3:
@@ -180,10 +175,6 @@ class Point:
         try:
             # Get gripper point
             gripper_result = self.point_at_gripper(pil_image)
-            
-
-            print(f"Debug gripper result {gripper_result}")
-
             
             # Extract point
             if gripper_result['x_px'] is not None and gripper_result['y_px'] is not None:
@@ -227,67 +218,6 @@ class Trace:
         idxs = np.linspace(0, m - 1, num=k, dtype=int)
         return [valid_pts[j] for j in idxs]
     
-    def set_points(self, points: List[Optional[List[int]]]):
-        """Update the list of points.
-        
-        Args:
-            points: New list of points
-        """
-        self.points = points
-    
-    def get_future_trace(self, start_idx: int, length: int, 
-                        fallback_point: Optional[List[int]] = None) -> List[List[int]]:
-        """Get a trace of future points from a starting index.
-        
-        Args:
-            start_idx: Starting index in points list
-            length: Desired length of trace
-            fallback_point: Point to use as fallback
-            
-        Returns:
-            Subsampled list of future points
-        """
-        # Get future points from start_idx
-        future_points = self.points[start_idx:]
-        
-        # Create temporary trace object with future points
-        future_trace = Trace(future_points)
-        return future_trace.subsample_to_line(length, fallback_point)
-
-
-# Example usage function showing how to use all classes together
-def process_frame_with_classes(pil_image: Image.Image, 
-                              depth_processor: Depth,
-                              token_processor: DepthTokens,
-                              point_processor: Point) -> Tuple[str, Optional[List[int]]]:
-    """Process a single frame using all processors.
-    
-    Args:
-        pil_image: Input PIL Image
-        depth_processor: Initialized Depth processor
-        token_processor: Initialized DepthTokens processor
-        point_processor: Initialized Point processor
-        
-    Returns:
-        Tuple of (depth_tokens_string, gripper_point)
-    """
-    # Convert PIL to numpy for depth processing
-    rgb_array = np.array(pil_image.convert('RGB'))
-    bgr_image = cv2.cvtColor(rgb_array, cv2.COLOR_RGB2BGR)
-    
-    # 1. Generate depth image
-    depth_image = depth_processor.inference_depth_from_rgb(bgr_image)
-    
-    # 2. Convert to grayscale and tokenize
-    depth_gray = cv2.cvtColor(depth_image, cv2.COLOR_BGR2GRAY)
-    depth_tokens = token_processor.inference_depth_tokens(depth_gray)
-    
-    # 3. Detect gripper point
-    gripper_point = point_processor.inference_point(pil_image)
-    
-    return depth_tokens, gripper_point
-
-
 class ActionProcessor:
     """Handle action processing: statistics, normalization, tokenization, and chunking."""
     
@@ -309,7 +239,6 @@ class ActionProcessor:
         """
         self.action_dims = action_dims
         self.chunk_size = chunk_size
-        self.json = json
         
         # Initialize tokenizer
         self.base_tokenizer = Qwen2Tokenizer.from_pretrained(tokenizer_model)
@@ -358,7 +287,7 @@ class ActionProcessor:
             
             # Parse if string
             if isinstance(action, str):
-                action = self.json.loads(action)
+                action = json.loads(action)
             
             # Convert to numpy array
             action_vec = np.array(action, dtype=np.float32)
@@ -368,7 +297,7 @@ class ActionProcessor:
             if 'observation.state' in sample:
                 proprio = sample['observation.state']
                 if isinstance(proprio, str):
-                    proprio = self.json.loads(proprio)
+                    proprio = json.loads(proprio)
                 all_proprios.append(np.array(proprio, dtype=np.float32))
             
             # Try to count episodes
@@ -563,7 +492,7 @@ class ActionProcessor:
         """
         # Parse if string
         if isinstance(action, str):
-            action = self.json.loads(action)
+            action = json.loads(action)
         action = np.array(action, dtype=np.float32)
         
         # Normalize
