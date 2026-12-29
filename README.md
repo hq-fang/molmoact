@@ -508,13 +508,9 @@ python run_libero_eval.py --task goal --checkpoint allenai/MolmoAct-7B-D-LIBERO-
 python run_libero_eval.py --task 10 --checkpoint allenai/MolmoAct-7B-D-LIBERO-Long-0812
 ```
 
-The simulator draws its camera images on the GPU through EGL. If single simulator steps take many seconds, or the evaluation stops with `Aborted` in robosuite's `read_pixels`, keep the drawing off the GPU that runs the model, in one of two ways:
+The simulator draws its camera images on the GPU through EGL. If single simulator steps take many seconds, or the evaluation stops with `Aborted` in robosuite's `read_pixels` (seen with vLLM on one GPU model and driver), draw in software instead. This is slower per step and needs OSMesa (Ubuntu: `apt-get install libosmesa6`):
 
 ```bash
-# draw on another GPU (if CUDA_VISIBLE_DEVICES is set, it must contain this index)
-export MUJOCO_EGL_DEVICE_ID=1
-
-# or draw in software; needs OSMesa (Ubuntu: apt-get install libosmesa6), slower
 export MUJOCO_GL=osmesa
 ```
 
