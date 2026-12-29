@@ -92,7 +92,7 @@ Repository = "https://github.com/allenai/MolmoAct"
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["olmo*"]
+include = ["olmo*", "launch_scripts*", "scripts*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "olmo.version.VERSION" }
