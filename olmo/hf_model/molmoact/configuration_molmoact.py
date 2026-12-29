@@ -288,9 +288,10 @@ class MolmoActConfig(PretrainedConfig):
         initializer_range: float = 0.02,
         n_action_bins: int = 256,
         norm_stats: dict = {},
+        tie_word_embeddings: bool = False,
         **kwargs,
     ):
-        super().__init__(**kwargs)
+        super().__init__(tie_word_embeddings=tie_word_embeddings, **kwargs)
         if vit_config is None:
             self.vit_config = MolmoActVitConfig()
         elif isinstance(vit_config, dict):
