@@ -116,7 +116,7 @@ We provide instructions on both how to train your own MolmoAct and how to replic
 
 #### 4.1.1 Data Processing
 
-Installation for Data Processing
+Installation for Data Processing. Clone Depth-Anything-V2 next to the `molmoact` folder (not inside it), where the preprocessing script looks for it. `tensorflow` is needed by the Molmo checkpoint that finds the gripper in the images.
 
 **Command**
 ```bash
@@ -125,7 +125,7 @@ cd Depth-Anything-V2 &&
 pip install -r requirements.txt &&
 pip uninstall -y opencv-python opencv-python-headless opencv-contrib-python &&
 pip install opencv-python-headless --no-cache-dir &&
-pip install lerobot==0.3.3
+pip install lerobot==0.3.3 tensorflow
 ```
 
 Download Depth Anything V2 Checkpoint
@@ -143,7 +143,11 @@ Download MolmoAct VQVAE Checkpoint
 wget https://huggingface.co/allenai/MolmoAct-7B-D-0812/resolve/main/vae-final.pt
 ```
 
-To preprocess conventional lerobot dataset format into Action Reasoning Data, first run the preprocessing command: 
+To preprocess conventional lerobot dataset format into Action Reasoning Data, first run the preprocessing command. It needs a GPU, and a dataset with these features (as in `physical-intelligence/libero`):
+
+- `image`: the main camera, stored as images, not as video. The depth and the trace are computed on it.
+- `wrist_image` (optional): a second camera, also stored as images.
+- `actions` or `action`: 7 values, where the last one is the gripper: 1 for closed, 0 or -1 for open.
 
 **Command**
 ```bash

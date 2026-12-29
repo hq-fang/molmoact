@@ -26,7 +26,7 @@ project_root = os.path.dirname(molmoact_dir)
 sys.path.append(molmoact_dir)
 sys.path.append(project_root)
 sys.path.append(os.path.join(project_root, "Depth-Anything-V2"))
-sys.path.append(os.path.join(project_root, "AiT", "vae"))
+sys.path.append(os.path.join(molmoact_dir, "scripts"))  # vqvae.py
 
 # Import processor classes
 from processors import Depth, DepthTokens, Point, Trace, ActionProcessor
@@ -60,7 +60,8 @@ class DatasetProcessor:
         
         # Set default checkpoint directory if not provided
         if depth_checkpoint_dir is None:
-            depth_checkpoint_dir = os.path.join(project_root, "Depth-Anything-V2", "checkpoints")
+            depth_checkpoint_dir = os.environ.get(
+                "DEPTH_CHECKPOINT_DIR", os.path.join(project_root, "Depth-Anything-V2", "checkpoints"))
         
         # Initialize processors
         self.depth_processor = Depth(encoder=depth_encoder, ckpt_dir=depth_checkpoint_dir)
@@ -603,7 +604,8 @@ def main():
                         choices=['vits', 'vitb', 'vitl', 'vitg'],
                         help="Depth model encoder type (default: vitb)")
     parser.add_argument("--depth-checkpoint-dir", type=str, default=None,
-                        help="Path to Depth-Anything-V2 checkpoints (default: auto-detect)")
+                        help="Path to Depth-Anything-V2 checkpoints (default: use env var DEPTH_CHECKPOINT_DIR, "
+                             "or `checkpoints` in the Depth-Anything-V2 folder next to this repository)")
     parser.add_argument("--vqvae-model-path", type=str, default=None,
                         help="Path to VQVAE model checkpoint (default: use env var or built-in path)")
     
