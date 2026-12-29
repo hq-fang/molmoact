@@ -396,7 +396,7 @@ def save(
     if not os.path.exists(model_file):
         logger.warning(f"Copy model file to {model_file} manually")
         shutil.copyfile(
-            "olmo/hf_model/molmoact/modeling_molmoact.py",
+            Path(__file__).with_name("modeling_molmoact.py"),
             model_file,
         )
 
@@ -507,7 +507,7 @@ def save(
         if not os.path.exists(custom_tokenizer_file):
             logger.warning(f"Copying custom tokenizer file to {custom_tokenizer_file} manually")
             shutil.copyfile(
-                "olmo/hf_model/molmoact/custom_tokenizer.py",
+                Path(__file__).with_name("custom_tokenizer.py"),
                 custom_tokenizer_file,
             )
     
@@ -527,7 +527,7 @@ def save(
         if not os.path.exists(custom_tokenizer_file):
             logger.warning(f"Copying custom tokenizer file to {custom_tokenizer_file} manually")
             shutil.copyfile(
-                "olmo/hf_model/molmoact/custom_tokenizer.py",
+                Path(__file__).with_name("custom_tokenizer.py"),
                 custom_tokenizer_file,
             )
 
