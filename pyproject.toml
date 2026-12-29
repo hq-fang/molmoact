@@ -88,6 +88,10 @@ all = [
 Homepage = "https://github.com/allenai/MolmoAct"
 Repository = "https://github.com/allenai/MolmoAct"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
 [tool.setuptools]
 include-package-data = true
 packages = ["olmo"]
