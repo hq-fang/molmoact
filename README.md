@@ -242,7 +242,7 @@ python3 -m olmo.vllm.molmoact.test_molmoact \
     --unnorm_key unnorm_key
 ```
 
-Note on the gripper: the data processing stores the last action dimension as `1 - gripper`, and `parse_action` returns that stored value without undoing it. If your dataset uses 0 = closed and 1 = open, a parsed value near 1 therefore means closed; convert it back with `1 - value` before you send it to the robot. The first six dimensions are returned in the units of your dataset.
+Note on the gripper: the data processing in `preprocess/` stores the last action dimension as `1 - gripper`, and `parse_action` returns the stored value. For a checkpoint trained on data you processed with it, use `1 - value` to get back to the gripper values of your dataset.
 
 Running inference could be performed on the provided docker, though it only requires the following dependencies:
 
