@@ -14,6 +14,10 @@ from robot_utils import (
     DATE_TIME,
 )
 
+# TensorFlow only prepares the camera images here. Keep it off the GPU: there it reserves the memory the model
+# needs, and it fails on machines without the CUDA toolkit ("libdevice not found").
+tf.config.set_visible_devices([], "GPU")
+
 
 def get_libero_env(task, model_family, resolution=256):
     """Initializes and returns the LIBERO environment, along with the task description."""
