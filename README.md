@@ -147,7 +147,7 @@ To preprocess conventional lerobot dataset format into Action Reasoning Data, fi
 
 - `image`: the main camera, stored as images, not as video. The depth and the trace are computed on it.
 - `wrist_image` (optional): a second camera, also stored as images.
-- `actions` or `action`: 7 values, where the last one is the gripper: 1 for closed, 0 or -1 for open.
+- `actions` or `action`: 7 values. The first 6 are normalized with their 1% and 99% quantiles, the last one (the gripper) is stored as `1 - value`, clipped to [-1, 1].
 
 **Command**
 ```bash
