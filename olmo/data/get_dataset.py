@@ -23,6 +23,12 @@ from olmo.data.custom_lerobot_dataset import CustomLeRobotDataset
 
 
 def get_dataset_by_name(dataset_name, split) -> Dataset:
+    # Custom data is given as `finetune:<path>`. This has to come first: the robot datasets below are
+    # matched by substring, so a path that contains, e.g., "libero_object" would load that dataset instead
+    if dataset_name.startswith("finetune:"):
+        path = dataset_name[len("finetune:"):]
+        return CustomLeRobotDataset(path=path, high_res=False, style="demo")
+
     if dataset_name in ["scifi_document_qa", "pixmo_docs_other"]:
         return PixMoDocs("other", split=split)
     elif dataset_name in ["scifi_table_qa", "pixmo_docs_tables"]:
@@ -224,11 +230,5 @@ def get_dataset_by_name(dataset_name, split) -> Dataset:
         return LIBEROGoal(split="train", style="demo")
     if "libero_long" in dataset_name:
         return LIBEROLong(split="train", style="demo")
-    
-    # finetune
-    if "finetune:" in dataset_name:
-        path = dataset_name[len("finetune:"):]
-        return CustomLeRobotDataset(path=path, high_res=False, style="demo")
-
 
     raise NotImplementedError(dataset_name, split)
