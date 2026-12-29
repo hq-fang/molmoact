@@ -26,17 +26,6 @@ class BaseConfig:
         return config
 
     @classmethod
-    def new(cls: Type[C], **kwargs) -> C:
-        cls._register_resolvers()
-        conf = om.structured(cls)
-        try:
-            if kwargs:
-                conf = om.merge(conf, kwargs)
-            return cast(C, om.to_object(conf))
-        except OmegaConfBaseException as e:
-            raise OLMoConfigurationError(e)
-
-    @classmethod
     def load(
         cls: Type[C],
         path: PathOrStr,
