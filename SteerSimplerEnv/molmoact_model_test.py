@@ -227,7 +227,7 @@ class MolmoActInferenceTEST:
         # trace = self.parser.parse_trace(generated_text)
         # print(f"Trace: {trace}")
 
-        action = self.parser.parse_action(generated_text, unnorm_key="fractal20220817_data")
+        action = self.parser.parse_action(generated_text, unnorm_key=self.unnorm_key)
         print(f"Action: {action}")
         
         
