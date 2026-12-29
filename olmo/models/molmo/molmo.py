@@ -297,7 +297,7 @@ class Molmo(ModelBase):
                 param is not self.transformer.wte.new_embedding
             )
         else:
-            return self.llm.parameters()
+            return self.transformer.parameters()
 
     def get_non_weight_decay_params(self) -> Iterator[torch.Tensor]:
         exclude_list = {
