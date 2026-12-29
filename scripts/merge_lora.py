@@ -20,7 +20,11 @@ logger = logging.getLogger(__name__)
 
 
 def convert_checkpoint(checkpoint_dir: str, lora_dir: str, output_dir: str) -> None:
-    config_dir = lora_dir[:-5]
+    # The trainer saves the adapter in `<checkpoint>-lora`, the config is in `<checkpoint>`
+    lora_dir = lora_dir.rstrip("/")
+    if not lora_dir.endswith("-lora"):
+        raise ValueError(f"Expected the path of a LoRA checkpoint, `<checkpoint>-lora`, got {lora_dir}")
+    config_dir = lora_dir[:-len("-lora")]
     logger.info(f"Loading model config from {config_dir}")
     config_path = resource_path(config_dir, "config.yaml")
     config: TrainConfig = TrainConfig.load(config_path)
@@ -48,20 +52,19 @@ def convert_checkpoint(checkpoint_dir: str, lora_dir: str, output_dir: str) -> N
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Adds a config.json to the checkpoint directory, creates pytorch_model.bin, and save the toeknizer,"
-        "making it easier to load weights as HF models."
+        description="Merges a LoRA adapter into its base model and saves the result as an unsharded checkpoint."
     )
     parser.add_argument(
         "--base_dir",
-        help="Location of Molmo checkpoint.",
+        help="Location of the base model that the adapter was trained on.",
     )
     parser.add_argument(
         "--lora_dir",
-        help="Location of Molmo checkpoint.",
+        help="Location of the adapter, `<checkpoint>-lora`; `<checkpoint>` has to be next to it.",
     )
     parser.add_argument(
         "--output_dir",
-        help="Location to save the converted checkpoint.",
+        help="Location to save the merged checkpoint.",
     )
     args = parser.parse_args()
     prepare_cli_environment()
