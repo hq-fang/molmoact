@@ -146,7 +146,8 @@ class Point:
             image: Input image as numpy array, PIL Image, or file path
             
         Returns:
-            [x, y] coordinates of gripper point, or None if not found
+            [x, y] coordinates of gripper point, scaled to 0-255 as in the released datasets and as
+            the training code expects, or None if not found
         """
 
         # Need to save temporarily
@@ -186,8 +187,8 @@ class Point:
 
             
             # Extract point
-            if gripper_result['x_px'] is not None and gripper_result['y_px'] is not None:
-                return [gripper_result['x_px'], gripper_result['y_px']]
+            if gripper_result['x_norm'] is not None and gripper_result['y_norm'] is not None:
+                return [gripper_result['x_norm'], gripper_result['y_norm']]
             else:
                 return None
         finally:

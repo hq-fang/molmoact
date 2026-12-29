@@ -56,7 +56,8 @@ def point_at_gripper(image, prompt: str = "point to the robot gripper"):
         prompt: Instruction text (default: "point to the robot gripper")
     
     Returns:
-        dict with keys 'x_pct', 'y_pct' (percentages), 'x_px', 'y_px' (pixels), 'text' (raw output)
+        dict with keys 'x_pct', 'y_pct' (percentages), 'x_px', 'y_px' (pixels),
+        'x_norm', 'y_norm' (integers in 0-255, whatever the size of the image), 'text' (raw output)
     """
     # Load image - handle both file path and PIL Image
     if isinstance(image, str):
@@ -88,9 +89,13 @@ def point_at_gripper(image, prompt: str = "point to the robot gripper"):
         w, h = img.size
         result["x_px"] = int(round(x_pct / 100 * w))
         result["y_px"] = int(round(y_pct / 100 * h))
+        result["x_norm"] = min(255, int(round(x_pct / 100 * 256)))
+        result["y_norm"] = min(255, int(round(y_pct / 100 * 256)))
     else:
         result["x_px"] = None
         result["y_px"] = None
+        result["x_norm"] = None
+        result["y_norm"] = None
     
     return result
 
