@@ -7,9 +7,12 @@ TOKENIZER = "Qwen/Qwen2-7B"
 
 @pytest.fixture(scope="session")
 def qwen_tokenizer():
+    from huggingface_hub import hf_hub_download
     from transformers import Qwen2Tokenizer
 
-    try:
-        return Qwen2Tokenizer.from_pretrained(TOKENIZER)
+    try:  # ask for the files first: without them the tokenizer raises a TypeError, not an OSError
+        for name in ("config.json", "tokenizer_config.json", "tokenizer.json", "vocab.json", "merges.txt"):
+            hf_hub_download(TOKENIZER, name)
     except OSError as e:
-        pytest.skip(f"cannot load the tokenizer {TOKENIZER}: {e}")
+        pytest.skip(f"cannot load the tokenizer {TOKENIZER}: {type(e).__name__}")
+    return Qwen2Tokenizer.from_pretrained(TOKENIZER)
