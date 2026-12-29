@@ -1154,6 +1154,8 @@ class MolmoActEmbedding(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.new_embedding.shape[0] == 0:
+            return F.embedding(x, self.embedding)
         # look up in each table; joining them would copy the whole vocabulary for every generated token
         num_embeddings = self.embedding.shape[0]
         is_new = x >= num_embeddings

@@ -29,3 +29,10 @@ def test_lookup_and_gradients_equal_the_joined_table():
 def test_an_id_outside_both_tables_is_refused():
     with pytest.raises(IndexError):
         MolmoActEmbedding(50, 6, 8)(torch.tensor([[56]]))
+
+
+def test_a_model_without_added_tokens():
+    emb = MolmoActEmbedding(50, 0, 8)
+    torch.nn.init.normal_(emb.embedding)
+    x = torch.tensor([[0, 5, 49]])
+    assert torch.equal(emb(x), emb.embedding[x])
