@@ -3,6 +3,7 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCES = ["olmo", "experiments/libero", "SteerSimplerEnv", "scripts", "launch_scripts", "preprocess"]
 HELPERS = {
     "NUM_RE", "DEPTH_RE", "OUTER_BLOCK_RE", "_is_number", "_has_non_ascii", "_to_number",
     "extract_depth_string", "extract_trace_lists", "extract_action_token_lists",
@@ -34,7 +35,9 @@ def test_both_parsers_are_equal():
 
 
 def test_there_is_no_third_copy():
-    copies = [p for p in ROOT.rglob("*.py") if "tests" not in p.parts and "def parse_action(self" in p.read_text(encoding="utf-8")]
+    # only the source folders: a build folder or a virtual environment may hold copies
+    sources = [p for folder in SOURCES for p in (ROOT / folder).rglob("*.py")]
+    copies = [p for p in sources if "def parse_action(self" in p.read_text(encoding="utf-8")]
     assert sorted(str(p.relative_to(ROOT)) for p in copies) == [
         "olmo/hf_model/molmoact/modeling_molmoact.py",
         "olmo/vllm/molmoact/molmoact.py",
