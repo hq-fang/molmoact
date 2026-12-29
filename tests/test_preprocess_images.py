@@ -10,8 +10,12 @@ pytest.importorskip("lerobot")
 PREPROCESS = str(Path(__file__).parents[1] / "preprocess")
 
 
-def test_every_model_gets_the_image_of_the_frame(monkeypatch, tmp_path):
-    """Runs `process_dataset` on a LeRobot dataset of 3 frames, with stubs instead of the models"""
+@pytest.mark.parametrize("has_fields", [False, True])
+def test_every_model_gets_the_image_of_the_frame(monkeypatch, tmp_path, has_fields):
+    """
+    Runs `process_dataset` on a LeRobot dataset of 3 frames, with stubs instead of the models.
+    With `has_fields` the dataset already has the text fields, as when it is processed again.
+    """
     seen = dict(point=[], depth=[])
 
     class Depth:
@@ -51,10 +55,12 @@ def test_every_model_gets_the_image_of_the_frame(monkeypatch, tmp_path):
 
     images = np.random.RandomState(0).randint(0, 256, (3, 2, 32, 48, 3), dtype=np.uint8)
     camera = dict(dtype="image", shape=(32, 48, 3), names=["height", "width", "channel"])
+    old = dict(depth="old", trace="old", language_instruction="open the box") if has_fields else {}
     source = LeRobotDataset.create("local/test", fps=10, root=tmp_path / "source", use_videos=False, features=dict(
-        image=camera, wrist_image=camera, actions=dict(dtype="float32", shape=(7,), names=["action"])))
+        image=camera, wrist_image=camera, actions=dict(dtype="float32", shape=(7,), names=["action"]),
+        **{k: dict(dtype="string", shape=(1,), names=None) for k in old}))
     for image, wrist in images:
-        source.add_frame(dict(image=image, wrist_image=wrist, actions=np.zeros(7, np.float32)), task="open the box")
+        source.add_frame(dict(image=image, wrist_image=wrist, actions=np.zeros(7, np.float32), **old), task="open the box")
     source.save_episode()
     monkeypatch.setattr(
         action_reasoning_data, "LeRobotDataset", lambda repo_id: LeRobotDataset(repo_id, root=tmp_path / "source"))
@@ -71,4 +77,5 @@ def test_every_model_gets_the_image_of_the_frame(monkeypatch, tmp_path):
         assert np.array_equal(seen["depth"][i], image)
         assert np.array_equal(np.array(out[i]["image"]), image)
         assert np.array_equal(np.array(out[i]["wrist_image"]), wrist)
-        assert out[i]["depth"] and out[i]["trace"] != "[]" and out[i]["language_instruction"] == "open the box"
+        assert out[i]["depth"] == "<DEPTH_START><DEPTH_1><DEPTH_END>" and out[i]["trace"] not in ("[]", "old")
+        assert out[i]["language_instruction"] == "open the box"
