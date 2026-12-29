@@ -515,7 +515,7 @@ class DatasetProcessor:
 
         def add_features(example, idx):
             example = self.process_frame(example, idx, frame_lines, frame_processed_actions)
-            return {k: example[k] for k in ("depth", "trace", "processed_action")}
+            return {k: example[k] for k in ("depth", "trace", "processed_action") if k in example}
 
         processed_dataset = dataset.map(
             add_features,
