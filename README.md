@@ -480,10 +480,14 @@ bash scripts/molmoact_drawer_variant_agg.sh
 ```bash
 # under the project dir of molmoact/
 cd experiments/LIBERO
-pip install -e .
+# compat mode: a plain "pip install -e ." finishes, but "import libero" then fails
+pip install --config-settings editable_mode=compat -e .
+# the simulator and what the evaluation scripts import
+pip install robosuite==1.4.0 mujoco==3.2.3 bddl==1.0.1 future easydict gym==0.25.2 cloudpickle matplotlib \
+    "imageio[ffmpeg]" opencv-python-headless tensorflow==2.19.1 "numpy<2"
 pip install einops torchvision accelerate
 pip install transformers==4.52.1
-pip install vllm==0.8.5
+pip install vllm==0.8.5 "numpy<2"
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 cd ../libero
 
