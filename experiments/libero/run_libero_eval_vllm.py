@@ -1,5 +1,7 @@
 import argparse
+import sys
 from collections import defaultdict
+from pathlib import Path
 import numpy as np
 import cv2
 from PIL import Image
@@ -24,6 +26,9 @@ import math
 from vllm import LLM, ModelRegistry
 from vllm.model_executor.models.registry import _MULTIMODAL_MODELS
 from vllm.sampling_params import SamplingParams
+
+# the vLLM model and the parser are kept once, in olmo/vllm/molmoact/molmoact.py
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "olmo" / "vllm" / "molmoact"))
 from molmoact import MolmoActForActionReasoning, MolmoActParser
 ModelRegistry.register_model("MolmoActForActionReasoning", MolmoActForActionReasoning)
 _MULTIMODAL_MODELS["MolmoActForActionReasoning"] = ("molmoact", "MolmoActForActionReasoning")
