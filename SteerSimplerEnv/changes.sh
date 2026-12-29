@@ -38,7 +38,26 @@ echo "✔ Copied evaluator to: $DST_EVAL"
 
 
 ##########################################
-# 3. Copy molmoact_model_test.py
+# 3. Copy traj_interface.py
+##########################################
+
+SRC_TRAJ="molmoact/SteerSimplerEnv/traj_interface.py"
+DST_TRAJ_DIR="SimplerEnv/simpler_env/utils/"
+DST_TRAJ="$DST_TRAJ_DIR/traj_interface.py"
+
+mkdir -p "$DST_TRAJ_DIR"
+
+if [ ! -f "$SRC_TRAJ" ]; then
+    echo "ERROR: Source file not found: $SRC_TRAJ"
+    exit 1
+fi
+
+cp "$SRC_TRAJ" "$DST_TRAJ"
+echo "✔ Copied trajectory interface to: $DST_TRAJ"
+
+
+##########################################
+# 4. Copy molmoact_model_test.py
 ##########################################
 
 SRC_MODEL="molmoact/SteerSimplerEnv/molmoact_model_test.py"
@@ -57,7 +76,7 @@ echo "✔ Copied model test to: $DST_MODEL"
 
 
 ##########################################
-# 4. Copy molmoact_test.sh
+# 5. Copy molmoact_test.sh
 ##########################################
 
 SRC_SCRIPT="molmoact/SteerSimplerEnv/molmoact_test.sh"
