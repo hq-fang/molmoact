@@ -13,7 +13,6 @@ import json
 
 import torch
 import wandb
-from beaker import Beaker
 from omegaconf import OmegaConf, open_dict
 from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
 
@@ -289,6 +288,7 @@ def run_trainer(cfg: TrainConfig) -> None:
     if "BEAKER_EXPERIMENT_ID" in os.environ and "BEAKER_TOKEN" in os.environ:
         if get_global_rank() == 0:
             experiment_id = os.environ["BEAKER_EXPERIMENT_ID"]
+            from beaker import Beaker  # only needed when running on Beaker
             client = Beaker.from_env()
             experiment = client.experiment.get(experiment_id)
             beaker_logger = BeakerLogger(client, experiment, cfg.beaker_log_interval, experiment.description)

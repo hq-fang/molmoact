@@ -14,14 +14,13 @@ from datetime import timedelta
 from os.path import join
 from pathlib import Path
 from pstats import SortKey
-from typing import Any, Callable, Deque, Dict, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Any, Callable, Deque, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import torch
 import torch.distributed as dist
 import torch.nn.functional as F
 import wandb
-from beaker import Beaker, Experiment
 from packaging import version
 from requests import RequestException
 from torch import nn
@@ -53,6 +52,9 @@ from olmo.torch_util import (
 from olmo.io import PathOrStr, clear_directory, is_url, normalize_path
 from olmo.train.checkpointer import Checkpointer, save_unsharded
 from ..util import flatten_lists, format_timedelta
+
+if TYPE_CHECKING:
+    from beaker import Beaker, Experiment
 
 try:
     from megablocks.layers.moe import (
