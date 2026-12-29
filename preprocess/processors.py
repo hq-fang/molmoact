@@ -384,6 +384,8 @@ class ActionProcessor:
         
         # Save to file
         os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else '.', exist_ok=True)
+        if os.path.lexists(output_path):
+            os.remove(output_path)  # a new file, so that nothing it may be linked to is changed
         with open(output_path, 'w') as f:
             json.dump(all_stats, f, indent=2)
         

@@ -8,8 +8,8 @@ import io
 import json
 import numpy as np
 import os
-import shutil
 import sys
+import tempfile
 import torch
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 from PIL import Image
@@ -414,12 +414,28 @@ class DatasetProcessor:
         
         return example
     
+    @staticmethod
+    def _check_output_path(output_path: Optional[str], input_path: str) -> str:
+        """Return the output path or its default. The input is never replaced: the output has another format, and lacks
+        the frames that failed."""
+        if output_path is None:
+            output_path = os.path.normpath(input_path) + "_processed"
+            if os.path.exists(output_path):
+                raise ValueError(f"{output_path} exists already. Remove it, or choose a folder with --output-path")
+        real_input, real_output = os.path.realpath(input_path), os.path.realpath(output_path)
+        if real_output == real_input or real_output.startswith(real_input + os.sep):
+            raise ValueError(f"The output path {output_path} is in the input dataset {input_path}, choose another one")
+        if os.path.isdir(output_path) and os.listdir(output_path):
+            print(f"Warning: {output_path} is not empty, files of an earlier result will be replaced")
+        return output_path
+
     def process_dataset(self, dataset_path: str, output_path: Optional[str] = None, num_proc: int = 1, episodes: Optional[List[int]] = None):
         """Process entire dataset with depth and trace information.
         
         Args:
             dataset_path: Path to input dataset
-            output_path: Path for output dataset (defaults to overwriting input)
+            output_path: Path for output dataset (default: the folder of the input dataset with `_processed` added).
+                Can't be in the input dataset
             num_proc: Number of parallel workers for gripper point detection
             episodes: List of episode indices to process (None = all episodes)
         """
@@ -433,7 +449,10 @@ class DatasetProcessor:
             lerobot_ds = LeRobotDataset(repo_id=dataset_path, episodes=episodes)
         else:
             lerobot_ds = LeRobotDataset(repo_id=dataset_path)
-        
+
+        output_path = self._check_output_path(output_path, str(lerobot_ds.root))
+        print(f"The processed dataset will be saved to {output_path}")
+
         # Extract task mapping from metadata
         task_mapping = {}
         if hasattr(lerobot_ds, 'meta') and hasattr(lerobot_ds.meta, 'tasks'):
@@ -539,30 +558,18 @@ class DatasetProcessor:
             print(f"Warning: removed {n_failed} of {n_total} frames that failed, see the errors above")
         
         # Save processed dataset
-        if output_path is None:
-            output_path = dataset_path
-        
-        # Handle case where output_path is same as input path
-        if os.path.abspath(output_path) == os.path.abspath(dataset_path):
-            temp_path = dataset_path + "_temp"
-            print(f"Saving to temporary location: {temp_path}...")
+        print(f"Saving processed dataset to {output_path}...")
+        os.makedirs(output_path, exist_ok=True)
+        # Into a new folder first: writing into existing files would also change whatever they are linked to
+        with tempfile.TemporaryDirectory(dir=output_path) as temp_path:
             processed_dataset.save_to_disk(temp_path)
-            
-            print(f"Moving processed dataset back to {dataset_path}...")
-            shutil.rmtree(dataset_path)
-            shutil.move(temp_path, dataset_path)
-            print("Done!")
-        else:
-            print(f"Saving processed dataset to {output_path}...")
-            processed_dataset.save_to_disk(output_path)
-            print("Done!")
+            for name in sorted(os.listdir(temp_path)):
+                os.replace(os.path.join(temp_path, name), os.path.join(output_path, name))
+        print("Done!")
         
         # Save dataset statistics if action processing is enabled
         if self.process_actions and self.action_processor.stats:
-            stats_output = os.path.join(
-                output_path if output_path else dataset_path,
-                "dataset_statistics.json"
-            )
+            stats_output = os.path.join(output_path, "dataset_statistics.json")
             dataset_name = os.path.basename(dataset_path)
             self.action_processor.save_dataset_statistics(
                 output_path=stats_output,
@@ -597,7 +604,8 @@ def main():
                         default=default_dataset_path,
                         help="Path to LeRobot dataset to process")
     parser.add_argument("--output-path", type=str, default=None,
-                        help="Output path for processed dataset (default: overwrites input dataset)")
+                        help="Output path for processed dataset (default: next to the input dataset, with `_processed` "
+                             "added to the name of its folder)")
     parser.add_argument("--line-length", type=int, default=5,
                         help="Number of points in trajectory line (default: 5)")
     parser.add_argument("--depth-encoder", type=str, default="vitb",
