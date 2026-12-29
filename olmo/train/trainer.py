@@ -1325,7 +1325,7 @@ class Trainer:
         else:
             gc.disable()
         if wandb.run is not None:
-            wandb.finish(exit_code=exit_code, quiet=True)
+            wandb.finish(exit_code=exit_code)
         if self.beaker_logger is not None and exit_code == 0:
             self.beaker_logger.finish()
 
