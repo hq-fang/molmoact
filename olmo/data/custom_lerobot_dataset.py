@@ -116,8 +116,10 @@ class CustomLeRobotDataset(Dataset):
     def extract_images(self, example: Dict, high_res: bool = True, camera_names: List[str] = CAMERA_NAMES) -> List[Image.Image]:
         """
         Collect images from `example` for the provided camera names and return as a list of PIL.Image.
-        Missing keys are skipped.
+        Missing cameras are skipped, except the first one: the depth and the trace belong to it.
         """
+        if example.get(camera_names[0]) is None:
+            raise ValueError(f"The main camera '{camera_names[0]}' has no image in this frame")
         images = []
         for name in camera_names:
             if name in example and example[name] is not None:
