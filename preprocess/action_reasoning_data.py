@@ -233,15 +233,18 @@ class DatasetProcessor:
             points = [f['point'] for f in frames]
             
             # For each frame in episode, build line of future points
+            last_point = None
             for i in range(n):
                 frame_idx = frames[i]['idx']
-                current_point = points[i]
+                if points[i] is not None:
+                    last_point = points[i]
                 
                 # Create Trace object with future points
                 trace = Trace(points[i:])
                 
                 # Get subsampled line
-                line = trace.subsample_to_line(self.line_length, current_point)
+                # At the end of an episode there may be no more points, then the gripper stays where it was seen last
+                line = trace.subsample_to_line(self.line_length, last_point)
                 frame_lines[frame_idx] = line
         
         return frame_lines
