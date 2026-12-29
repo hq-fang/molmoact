@@ -1154,7 +1154,12 @@ class MolmoActEmbedding(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return F.embedding(x, torch.cat([self.embedding, self.new_embedding], dim=0))
+        # look up in each table; joining them would copy the whole vocabulary for every generated token
+        num_embeddings = self.embedding.shape[0]
+        is_new = x >= num_embeddings
+        embeds = F.embedding(x.masked_fill(is_new, 0), self.embedding)
+        new_embeds = F.embedding((x - num_embeddings).clamp(min=0), self.new_embedding)
+        return torch.where(is_new.unsqueeze(-1), new_embeds, embeds)
 
 
 MOLMO2_TEXT_ONLY_INPUTS_DOCSTRING = r"""
