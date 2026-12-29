@@ -63,6 +63,30 @@ def get_trainable_params(model):
 
     log.info(f'Number of trainable parameters: {trainable_para_num:,d}')
 
+def resolve_epoch_settings(cfg: TrainConfig, train_num_data: int) -> None:
+    """Turn the settings given in epochs (`max_duration="3ep"`, `save_every_n_epoch`) into steps, in-place."""
+    in_epochs = isinstance(cfg.max_duration, str) and cfg.max_duration.strip().endswith("ep")
+    if (in_epochs or cfg.save_every_n_epoch) and not train_num_data:
+        raise OLMoConfigurationError(
+            "A duration or save interval in epochs needs the size of the training data, "
+            "which is only known for a `root_size_mixture`")
+
+    if isinstance(cfg.max_duration, str):
+        if in_epochs:
+            epochs = float(cfg.max_duration.strip()[:-2])
+            cfg.max_duration = int(epochs * train_num_data // cfg.global_train_batch_size)
+        else:
+            cfg.max_duration = int(cfg.max_duration.strip())
+        cfg.stop_at = cfg.max_duration
+
+    if cfg.save_every_n_epoch:
+        cfg.save_interval_epoch = int(train_num_data // cfg.global_train_batch_size)
+        if int(cfg.save_interval_epoch * cfg.save_every_n_epoch) < 1:
+            raise OLMoConfigurationError(
+                f"save_every_n_epoch={cfg.save_every_n_epoch} is less than one step: an epoch has "
+                f"{cfg.save_interval_epoch} steps")
+
+
 def run_trainer(cfg: TrainConfig) -> None:
     # TODO: this will decrease training throughput, find a workaround
     if cfg.model.lora_enable:
@@ -249,20 +273,8 @@ def run_trainer(cfg: TrainConfig) -> None:
     train_loader = cfg.data.build_train_dataloader(cfg.model, cfg.global_train_batch_size, device)
 
 
-    if isinstance(cfg.max_duration, str):
-        if cfg.max_duration.endswith("ep"):
-            train_num_data = train_loader.dataset.total_size
-            cfg.max_duration = int(float(cfg.max_duration[:-2].strip()) * train_num_data // cfg.global_train_batch_size)
-        else:
-            cfg.max_duration = int(cfg.max_duration.strip())
-        
-        cfg.stop_at = cfg.max_duration
-
+    resolve_epoch_settings(cfg, train_loader.dataset.total_size)
     log.info(f"Training for {cfg.max_duration} steps")
-
-    if cfg.save_every_n_epoch:
-        cfg.save_interval_epoch = int(train_num_data // cfg.global_train_batch_size)
-        
 
     if cfg.eval_interval > 0 or cfg.eval_on_load:
         evaluators = [v.build_dataset_evaluator(cfg.model, device) for v in cfg.evaluators]
