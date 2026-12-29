@@ -44,9 +44,9 @@ RUN chmod +x ~/miniconda.sh && \
 # Install PyTorch core ecosystem.
 ARG CUDA_VERSION_PATH
 ARG TORCH_VERSION=2.6.0
-ARG INSTALL_CHANNEL=whl/test
+ARG INSTALL_CHANNEL=whl
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/${INSTALL_CHANNEL}/${CUDA_VERSION_PATH}/ \
-    torch==${TORCH_VERSION} torchao torchvision torchaudio
+    torch==${TORCH_VERSION} torchvision torchaudio
 
 ENV TORCH_CUDA_ARCH_LIST="8.0 9.0"
 
@@ -77,21 +77,14 @@ RUN pip install --no-cache-dir '.[all]' && \
     pip uninstall -y ai2-molmoact && \
     rm -rf *
 
-# Install transformers==4.52 for MolmoAct.
+# Install vllm for MolmoAct in an environment of its own: `conda run -n vllm python ...`.
+# vllm 0.8.5 needs protobuf<5, with which the wandb and beaker-py of the training environment cannot be imported.
 ARG TRANSFORMERS_VERSION=4.52.3
-RUN pip install --no-cache-dir transformers==${TRANSFORMERS_VERSION}
-
-# Install vllm for MolmoAct.
 ARG VLLM_VERSION=0.8.5
-RUN pip install --no-cache-dir vllm==${VLLM_VERSION}
-
-
-# Install torchao.
-ARG TORCH_CUDA_VERSION=124
-ARG TORCHAO_VERSION=0.10.0
-RUN pip install --no-cache-dir \
-    --extra-index-url https://download.pytorch.org/whl/cu${TORCH_CUDA_VERSION} \
-    torchao==${TORCHAO_VERSION}
+RUN /opt/conda/bin/conda create -y -n vllm python=${PYTHON_VERSION} pip && \
+    /opt/conda/envs/vllm/bin/pip install --no-cache-dir \
+        vllm==${VLLM_VERSION} transformers==${TRANSFORMERS_VERSION} einops torchvision accelerate && \
+    /opt/conda/bin/conda clean -ya
 
 #########################################################################
 # Release image
@@ -174,5 +167,4 @@ RUN /opt/conda/bin/pip install --no-cache-dir \
 # Use bash for RUN
 SHELL ["/bin/bash", "-c"]
 
-# LABEL org.opencontainers.image.source https://github.com/allenai/OLMo-core
-WORKDIR /app/olmo-core
+WORKDIR /app/molmoact

@@ -248,6 +248,8 @@ Running inference could be performed on the provided docker, though it only requ
 pip install einops torchvision accelerate vllm==0.8.5 transformers==4.52
 ```
 
+In the docker image, vLLM has an environment of its own: put `conda run --no-capture-output -n vllm` before the commands that use it.
+
 You can also refer to [MolmoAct Inference Setup](https://github.com/allenai/SimplerEnv?tab=readme-ov-file#molmoact-inference-setup).
 
 #### 4.1.5 Visualization
