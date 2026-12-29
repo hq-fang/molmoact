@@ -103,6 +103,7 @@ class DepthTokens:
         self.transform = transforms.Compose([
             transforms.Resize((320, 320)),
             transforms.ToTensor(),
+            transforms.Normalize(0.5, 0.5),  # the VQVAE was trained on depth in [-1, 1]
         ])
     
     def inference_depth_tokens(self, depth_image_gray: Union[np.ndarray, Image.Image]) -> str:
