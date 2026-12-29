@@ -89,8 +89,9 @@ def point_at_gripper(image, prompt: str = "point to the robot gripper"):
         w, h = img.size
         result["x_px"] = int(round(x_pct / 100 * w))
         result["y_px"] = int(round(y_pct / 100 * h))
-        result["x_norm"] = min(255, int(round(x_pct / 100 * 256)))
-        result["y_norm"] = min(255, int(round(y_pct / 100 * 256)))
+        # From the pixel and not from the percentage: the released traces were rounded twice
+        result["x_norm"] = min(255, int(round(result["x_px"] * 256 / w)))
+        result["y_norm"] = min(255, int(round(result["y_px"] * 256 / h)))
     else:
         result["x_px"] = None
         result["y_px"] = None
