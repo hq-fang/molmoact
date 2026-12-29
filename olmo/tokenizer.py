@@ -92,7 +92,7 @@ def build_tokenizer(
     depth_tokens=False,
     memory_cache={}
 ) -> HfTokenizerWrapper:
-    cache_key = (tokenizer_type, has_extra_token, pad_tokenizer_to)
+    cache_key = (tokenizer_type, has_extra_token, pad_tokenizer_to, depth_tokens)
     if cache_key in memory_cache:
         return memory_cache[cache_key]
 
