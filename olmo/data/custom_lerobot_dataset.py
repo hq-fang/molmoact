@@ -156,7 +156,7 @@ class CustomLeRobotDataset(Dataset):
             "along with other images from different camera views as additional information, what is the action that the robot should take?"
         )
 
-        # Same wording as the released two-camera datasets, which is what the model was trained on
+        # Same wording as the released two-camera datasets
         answer = (
             f"The depth map of the first image is {depth}. "
             f"The trajectory of the end effector in the first image is {trace}. "
