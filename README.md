@@ -247,7 +247,7 @@ Note on the gripper: the data processing in `preprocess/` stores the last action
 Running inference could be performed on the provided docker, though it only requires the following dependencies:
 
 ```bash
-pip install einops torchvision accelerate vllm==0.8.5 transformers==4.52
+pip install einops torchvision accelerate vllm==0.8.5 transformers==4.52.1
 ```
 
 You can also refer to [MolmoAct Inference Setup](https://github.com/allenai/SimplerEnv?tab=readme-ov-file#molmoact-inference-setup).
