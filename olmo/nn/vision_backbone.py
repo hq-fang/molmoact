@@ -161,14 +161,14 @@ class MolmoVisionBackbone(nn.Module):
         from olmo.nn.image_vit import ViTMultiHeadDotProductAttention
 
         if config.image_pooling_2d in {ImagePooling2DType.attention, ImagePooling2DType.attention_meanq}:
-            self.image_pooling_2d = ViTMultiHeadDotProductAttention(config.vit, input_dim=pool_dim)
+            self.image_pooling_2d = ViTMultiHeadDotProductAttention(config.vit, input_dim=pool_dim, use_math_kernel=True)
             input_dim = vit_cfg.image_emb_dim
         elif config.image_pooling_2d in [ImagePooling2DType.attention_2wide, ImagePooling2DType.attention_meanq_2x, ImagePooling2DType.attention_meanq_4x]:
             mha_cfg = deepcopy(config.vit)
             factor = 4 if config.image_pooling_2d ==ImagePooling2DType.attention_meanq_4x else 2
             mha_cfg.image_emb_dim *= factor
             mha_cfg.image_head_dim *= factor
-            self.image_pooling_2d = ViTMultiHeadDotProductAttention(mha_cfg, input_dim=pool_dim)
+            self.image_pooling_2d = ViTMultiHeadDotProductAttention(mha_cfg, input_dim=pool_dim, use_math_kernel=True)
             input_dim = mha_cfg.image_emb_dim
         elif config.image_pooling_2d in [ImagePooling2DType.none, ImagePooling2DType.stack]:
             self.image_pooling_2d = None
