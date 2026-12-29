@@ -280,6 +280,7 @@ def eval_libero(args, processor, model, task_suite_name, checkpoint, seed, model
                     action_matrix = np.zeros((1, 7), dtype=float)
                     action_matrix[:, -1] = last_gripper_state
                     annotated_image = img
+                    traj = None
                     wait = True
                     print(f"error: {e}")
 
@@ -301,11 +302,10 @@ def eval_libero(args, processor, model, task_suite_name, checkpoint, seed, model
 
                     try:
                         visualize_annotated = np.array(visualize.copy())
-                        if traj is not None:
-                            for i in range(len(traj) - 1):
-                                p1 = tuple(map(int, traj[i]))
-                                p2 = tuple(map(int, traj[i + 1]))
-                                cv2.line(visualize_annotated, p1, p2, (0, 255, 255), 2, cv2.LINE_AA)
+                        # parse_trace returns a list of traces, each a list of [x, y] points
+                        for trace in traj or []:
+                            for p1, p2 in zip(trace, trace[1:]):
+                                cv2.line(visualize_annotated, tuple(map(int, p1)), tuple(map(int, p2)), (0, 255, 255), 2, cv2.LINE_AA)
                     except Exception as e:
                         print(f"step() trajectory annotation failed, returning unannotated image: {e}")
                         visualize_annotated = np.array(visualize)
