@@ -16,6 +16,11 @@ class CustomLeRobotDataset(Dataset):
         self.dataset = datasets.load_from_disk(path, keep_in_memory=keep_in_memory)
         self.high_res = high_res
         self.style = style
+        if CAMERA_NAMES[0] not in self.dataset.column_names:
+            # The depth and the trace are those of this camera
+            raise ValueError(
+                f"{path} has no column '{CAMERA_NAMES[0]}'. The cameras have to be named {CAMERA_NAMES}, "
+                f"got the columns {self.dataset.column_names}")
 
     def __len__(self):
         return len(self.dataset)
@@ -116,14 +121,10 @@ class CustomLeRobotDataset(Dataset):
         images = []
         for name in camera_names:
             if name in example and example[name] is not None:
-                try:
-                    img = self._to_pil(example[name]).convert("RGB")
-                    if not high_res:
-                        img = self.resize_image(img)
-                    images.append(img)
-                except Exception:
-                    # Skip unconvertible entries rather than crashing; you can `raise` if you prefer.
-                    continue
+                img = self._to_pil(example[name]).convert("RGB")
+                if not high_res:
+                    img = self.resize_image(img)
+                images.append(img)
         return images
 
     def format_action_reasoning(self, task: str, depth: str, trace: str, action: str) -> Tuple:
