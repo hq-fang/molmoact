@@ -11,7 +11,6 @@ import os
 import shutil
 import sys
 import torch
-from datasets import load_from_disk
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 from PIL import Image
 from tqdm import tqdm
@@ -164,9 +163,6 @@ class DatasetProcessor:
         Returns:
             Episode ID (defaults to 0 if not found)
         """
-        # return example.get('episode_index', 
-        #                   example.get('episode_idx', 
-        #                              example.get('episode', 0)))
         ep_id = example.get('episode_index', 
                        example.get('episode_idx', 
                                   example.get('episode', 0)))
@@ -192,8 +188,6 @@ class DatasetProcessor:
         for idx, example in enumerate(tqdm(dataset, desc="Getting gripper points")):
 
             episode_id = self._get_episode_id(example)
-            if idx < 5:  # Debug first 5 frames
-                print(f"Frame {idx}: episode_id = {episode_id}")
             pil_image = self._get_image_from_example(example)
             
             if pil_image is None:
@@ -214,10 +208,6 @@ class DatasetProcessor:
         
 
         print(f"Episode structure:")
-        print(f"Episodes dict keys: {list(episodes.keys())}")  # Add this line
-        print(f"Key types: {[type(k) for k in episodes.keys()]}")  # And this
-        for ep_id, frames in episodes.items():
-            print(f"  Episode {ep_id} (type: {type(ep_id)}): {len(frames)} frames")
         for ep_id, frames in episodes.items():
             print(f"  Episode {ep_id}: {len(frames)} frames")
             if len(frames) > 0:
@@ -248,9 +238,7 @@ class DatasetProcessor:
                 current_point = points[i]
                 
                 # Create Trace object with future points
-                print(f"Debug points {points[i:]}")
                 trace = Trace(points[i:])
-                print(f"Debug trace {trace}")
                 
                 # Get subsampled line
                 line = trace.subsample_to_line(self.line_length, current_point)
