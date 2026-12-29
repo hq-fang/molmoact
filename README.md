@@ -250,6 +250,8 @@ pip install einops torchvision accelerate vllm==0.8.5 transformers==4.52
 
 You can also refer to [MolmoAct Inference Setup](https://github.com/allenai/SimplerEnv?tab=readme-ov-file#molmoact-inference-setup).
 
+**Use the image size of the training data.** The number of image crops depends on the image size, so a checkpoint should get images of the size it was trained on. Mid-training resizes every camera image to 320x240 (`olmo/data/robot_datasets.py`), so pass `--image_size 320 240` to both scripts for `allenai/MolmoAct-7B-D-0812` and `allenai/MolmoAct-7B-O-0812`, or call `img.resize((320, 240), Image.BILINEAR)` in your own code. With 640x480 images the text still looks right, but on frames of the mid-training data the action error was two to three times larger. The LIBERO scripts already use the right size, and a checkpoint you fine-tuned needs the image size of your own dataset.
+
 #### 4.1.5 Visualization
 
 Besides robot actions, MolmoAct's inference also includes depth tokens and visual trace. Visual trace consists of 2D coordinates where all values are integers bounded between [0, 256). For visualization purposes, you should scale those coordinates according to the actual image size. To visualize depth from the predicted depth tokens, we need to use the decoder of the VQVAE we trained. We provide the following script to run visualization:
@@ -531,6 +533,8 @@ We suggest using a **Franka setup closely matching the DROID configuration**, wi
 2. **Custom gripper tip:**  
    We adopted the gripper tip design from:  
    https://github.com/pantor/learning-shifting-for-grasping/blob/master/cad-models/gripper.stl
+
+Resize the camera images to **320x240** before inference, as in mid-training (see [**4.1.4 Inference**](#414-inference)).
 
 Using these components will better align the hardware configuration with the **training distribution** of the mid-training dataset. For allocentric camera poses, please refer to the `allenai/MolmoAct-Dataset`: tabletop tasks use a fixed exocentric camera pose, while household tasks vary the camera position to capture a wider range of viewpoints.
 
