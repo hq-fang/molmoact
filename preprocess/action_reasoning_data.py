@@ -452,6 +452,13 @@ class DatasetProcessor:
             
         print(f"Dataset loaded: {len(dataset)} frames")
         print(f"Features: {list(dataset.features.keys())}")
+
+        # Training reads the cameras from these columns. Videos are not part of `hf_dataset`
+        if "image" not in dataset.features:
+            raise ValueError(
+                "The dataset needs its main camera as an image feature (not a video) named 'image', and "
+                "optionally a second one named 'wrist_image'. "
+                f"Its features are {lerobot_ds.meta.features}")
         
         # Ensure required fields exist
         required_fields = ['depth', 'trace', 'language_instruction']
