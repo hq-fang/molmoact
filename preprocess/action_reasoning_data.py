@@ -424,11 +424,19 @@ class DatasetProcessor:
             episodes: List of episode indices to process (None = all episodes)
         """
         in_place = output_path is None or os.path.abspath(output_path) == os.path.abspath(dataset_path)
-        if in_place and not os.path.isdir(dataset_path):
-            # LeRobot also finds a dataset in its cache or on the hub, but only a folder can be overwritten below
-            raise ValueError(
-                f"The dataset cannot be overwritten in place from this directory: there is no folder {dataset_path} "
-                f"in {os.getcwd()}. Use --output-path to save the processed dataset somewhere else")
+        if in_place:
+            # With a slash at the end, the temporary folder below would be inside the input and be deleted with it
+            dataset_path = dataset_path.rstrip(os.sep) or os.sep
+            if not os.path.isdir(dataset_path):
+                # LeRobot also finds a dataset in its cache or on the hub, but only a folder can be overwritten below
+                raise ValueError(
+                    f"The dataset cannot be overwritten in place from this directory: there is no folder "
+                    f"{dataset_path} in {os.getcwd()}. Use --output-path to save the processed dataset somewhere else")
+            input_folder, temp_folder = os.path.realpath(dataset_path), os.path.realpath(dataset_path + "_temp")
+            if os.path.commonpath([input_folder, temp_folder]) == input_folder:
+                raise ValueError(
+                    f"The dataset cannot be overwritten in place: the temporary folder {temp_folder} would be inside "
+                    f"it. Use --output-path, or give the path of the dataset by its name instead of {dataset_path}")
 
         print(f"Loading dataset from {dataset_path}...")
         if episodes is not None:

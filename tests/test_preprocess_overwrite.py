@@ -1,3 +1,4 @@
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -74,11 +75,37 @@ def test_stops_before_the_first_frame_if_there_is_nothing_to_overwrite(monkeypat
 
 
 @pytest.mark.parametrize("absolute", [False, True])
-def test_overwrites_the_input_by_default(monkeypatch, tmp_path, process, absolute):
+@pytest.mark.parametrize("slash", ["", "/"])
+@pytest.mark.parametrize("output", [None, "", "/"])  # not given, or the input without and with a slash
+def test_overwrites_the_input(monkeypatch, tmp_path, process, absolute, slash, output):
     monkeypatch.chdir(tmp_path / ("away" if absolute else "home"))
-    process(str(tmp_path / "home" / NAME) if absolute else NAME)
-    assert len(datasets.load_from_disk(str(tmp_path / "home" / NAME))) == 2
+    path = str(tmp_path / "home" / NAME) if absolute else NAME
+    process(path + slash, None if output is None else path + output)
+    out = datasets.load_from_disk(str(tmp_path / "home" / NAME))
+    assert out["depth"] == ["<DEPTH_START><DEPTH_1><DEPTH_END>"] * 2
     assert [p.name for p in (tmp_path / "home" / "local").iterdir()] == ["test"]
+    assert not any((tmp_path / "away").iterdir())
+
+
+@pytest.mark.parametrize("folder, path", [(".", "."), (".", "./"), ("meta", "..")])
+def test_stops_if_the_temporary_folder_would_be_inside_the_input(monkeypatch, tmp_path, process, folder, path):
+    before = files(tmp_path)
+    monkeypatch.chdir(tmp_path / "home" / NAME / folder)
+    with pytest.raises(ValueError, match="would be inside it"):
+        process(path)
+    assert process.frames == 0
+    assert files(tmp_path) == before
+
+
+def test_overwrites_the_dataset_that_the_path_names(tmp_path, process):
+    # `bridge/..` is the folder `home`, because `bridge` is a link; without the two parts the path is another dataset
+    (tmp_path / "home" / "sub").mkdir()
+    (tmp_path / "away" / "bridge").symlink_to(tmp_path / "home" / "sub")
+    shutil.copytree(tmp_path / "home" / NAME, tmp_path / "away" / NAME)
+    before = files(tmp_path / "away")
+    process(f"{tmp_path}/away/bridge/../{NAME}")
+    assert len(datasets.load_from_disk(str(tmp_path / "home" / NAME))) == 2
+    assert files(tmp_path / "away") == before
 
 
 def test_output_path_does_not_need_the_folder(monkeypatch, tmp_path, process):
