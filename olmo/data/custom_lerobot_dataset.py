@@ -33,11 +33,6 @@ class CustomLeRobotDataset(Dataset):
             log.warning(f"Skipping {n_total - len(self.dataset)} of {n_total} frames in {path} that were not processed")
         self.high_res = high_res
         self.style = style
-        if CAMERA_NAMES[0] not in self.dataset.column_names:
-            # The depth and the trace are those of this camera
-            raise ValueError(
-                f"{path} has no column '{CAMERA_NAMES[0]}'. The cameras have to be named {CAMERA_NAMES}, "
-                f"got the columns {self.dataset.column_names}")
 
     def __len__(self):
         return len(self.dataset)
