@@ -163,6 +163,8 @@ python preprocess/action_reasoning_data.py \
 --action-chunk-size 8
 ```
 
+Without `--output-path`, the result is saved next to the folder of the input dataset, with `_processed` added to its name (for a repo id, that is in the LeRobot cache). The input dataset is never changed.
+
 #### 4.1.2 Fine-tuning (Post-training)
 
 Note that after you finished the data processing before, you should get a folder `/path/to/processed_dataset` where it has all the data and `dataset_statistics.json`. Then, you need to change `finetune:/path/to/processed_dataset` with the actual path in [`launch_scripts/train_multitask_model.py`](./launch_scripts/train_multitask_model.py). To run the training, the following script is provided, which should work well on 8 A100/H100 GPUs. You should customize the gloabal batch size under your GPU setup to avoid OOM.
