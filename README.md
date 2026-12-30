@@ -512,6 +512,12 @@ python run_libero_eval.py --task goal --checkpoint allenai/MolmoAct-7B-D-LIBERO-
 python run_libero_eval.py --task 10 --checkpoint allenai/MolmoAct-7B-D-LIBERO-Long-0812
 ```
 
+The simulator draws its camera images on the GPU through EGL. If single simulator steps take many seconds, or the evaluation stops with `Aborted` in robosuite's `read_pixels` (seen with vLLM on one GPU model and driver), draw in software instead. This is slower per step and needs OSMesa (Ubuntu: `apt-get install libosmesa6`):
+
+```bash
+export MUJOCO_GL=osmesa
+```
+
 ### 5.3 Steer-SimplerEnv
 
 ### Setting Up Steer MolmoAct for SimplerEnv
