@@ -188,8 +188,7 @@ def run_maniskill2_eval_single_episode(
                 "gripper": np.array([1.0]),
                 "terminate_episode": np.array([0.0]),
             }
-        # predicted_actions.append(raw_action) ++++++++++DEBUG MARK
-        predicted_actions.append(action)
+        predicted_actions.append(raw_action)
 
 
         predicted_terminated = bool(action["terminate_episode"][0] > 0)
