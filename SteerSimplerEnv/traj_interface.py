@@ -61,7 +61,7 @@ class RemoteTrajServer:
         self._register_routes()
 
         self._thread = threading.Thread(
-            target=self._app.run, kwargs={"host": "0.0.0.0", "port": port}, daemon=True
+            target=self._app.run, kwargs={"host": "127.0.0.1", "port": port}, daemon=True
         )
         self._thread.start()
 
