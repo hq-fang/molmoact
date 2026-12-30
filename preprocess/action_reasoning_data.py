@@ -423,6 +423,13 @@ class DatasetProcessor:
             num_proc: Number of parallel workers for gripper point detection
             episodes: List of episode indices to process (None = all episodes)
         """
+        in_place = output_path is None or os.path.abspath(output_path) == os.path.abspath(dataset_path)
+        if in_place and not os.path.isdir(dataset_path):
+            # LeRobot also finds a dataset in its cache or on the hub, but only a folder can be overwritten below
+            raise ValueError(
+                f"The dataset cannot be overwritten in place from this directory: there is no folder {dataset_path} "
+                f"in {os.getcwd()}. Use --output-path to save the processed dataset somewhere else")
+
         print(f"Loading dataset from {dataset_path}...")
         if episodes is not None:
             print(f"Filtering to episodes: {episodes}")
