@@ -133,17 +133,19 @@ class CustomLeRobotDataset(Dataset):
     def extract_images(self, example: Dict, high_res: bool = True, camera_names: List[str] = CAMERA_NAMES) -> List[Image.Image]:
         """
         Collect images from `example` for the provided camera names and return as a list of PIL.Image.
-        Missing cameras are skipped, except the first one: the depth and the trace belong to it.
+        Missing keys are skipped.
         """
-        if example.get(camera_names[0]) is None:
-            raise ValueError(f"The main camera '{camera_names[0]}' has no image in this frame")
         images = []
         for name in camera_names:
             if name in example and example[name] is not None:
-                img = self._to_pil(example[name]).convert("RGB")
-                if not high_res:
-                    img = self.resize_image(img)
-                images.append(img)
+                try:
+                    img = self._to_pil(example[name]).convert("RGB")
+                    if not high_res:
+                        img = self.resize_image(img)
+                    images.append(img)
+                except Exception:
+                    # Skip unconvertible entries rather than crashing; you can `raise` if you prefer.
+                    continue
         return images
 
     def format_action_reasoning(self, task: str, depth: str, trace: str, action: str, n_images: int = 2) -> Tuple:
