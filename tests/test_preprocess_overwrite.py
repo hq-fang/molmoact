@@ -28,6 +28,7 @@ def process(monkeypatch, tmp_path):
 
         def inference_point(self, image):
             process.frames += 1
+            process.during()
             return [1, 2]
 
         def subsample_to_line(self, k, last):
@@ -52,7 +53,7 @@ def process(monkeypatch, tmp_path):
     def process(*args):
         action_reasoning_data.DatasetProcessor(process_actions=False).process_dataset(*args)
 
-    process.frames = 0
+    process.frames, process.during = 0, lambda: None
     (tmp_path / "away").mkdir()
     yield process
     sys.modules.pop("action_reasoning_data", None)
@@ -85,6 +86,7 @@ def test_overwrites_the_input(monkeypatch, tmp_path, process, absolute, slash, o
     assert out["depth"] == ["<DEPTH_START><DEPTH_1><DEPTH_END>"] * 2
     assert [p.name for p in (tmp_path / "home" / "local").iterdir()] == ["test"]
     assert not any((tmp_path / "away").iterdir())
+    assert (tmp_path / "home" / NAME).stat().st_mode == (tmp_path / "away").stat().st_mode  # of an ordinary new folder
 
 
 @pytest.mark.parametrize("folder, path", [(".", "."), (".", "./"), ("meta", "..")])
@@ -129,6 +131,51 @@ def test_overwrites_a_dataset_in_a_linked_folder(monkeypatch, tmp_path, process)
     process(str(tmp_path / "linked" / NAME))
     assert len(datasets.load_from_disk(str(tmp_path / "home" / NAME))) == 2
     assert [p.name for p in (tmp_path / "home" / "local").iterdir()] == ["test"]
+
+
+def make_temporary(kind, temp, away):
+    (away / "state.json").write_text("unrelated")
+    if kind == "link to a folder":
+        temp.symlink_to(away)
+    elif kind == "link to nothing":
+        temp.symlink_to(away / "nothing")
+    elif kind == "file":
+        temp.write_text("unrelated")
+    else:
+        temp.mkdir()
+        if kind == "folder with a linked file":
+            (temp / "state.json").symlink_to(away / "state.json")
+        else:
+            (temp / "old.txt").write_text("unrelated")
+
+
+KINDS = ["folder", "folder with a linked file", "link to a folder", "link to nothing", "file"]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_stops_if_the_temporary_folder_is_already_there(tmp_path, process, kind):
+    path = tmp_path / "home" / NAME
+    make_temporary(kind, Path(f"{path}_temp"), tmp_path / "away")
+    before = files(tmp_path)
+    with pytest.raises(ValueError, match="_temp is already there.*--output-path"):
+        process(str(path))
+    assert process.frames == 0
+    assert files(tmp_path) == before
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_does_not_use_a_temporary_folder_that_appears_meanwhile(tmp_path, process, kind):
+    path, before = tmp_path / "home" / NAME, {}
+
+    def during():
+        if not before:
+            make_temporary(kind, Path(f"{path}_temp"), tmp_path / "away")
+            before.update(files(tmp_path))
+
+    process.during = during
+    with pytest.raises(FileExistsError):
+        process(str(path))
+    assert files(tmp_path) == before
 
 
 def test_output_path_does_not_need_the_folder(monkeypatch, tmp_path, process):

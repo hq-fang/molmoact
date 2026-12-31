@@ -437,6 +437,11 @@ class DatasetProcessor:
                 raise ValueError(
                     f"The dataset cannot be overwritten in place: {dataset_path} is a symbolic link to "
                     f"{os.path.realpath(dataset_path)}. Use --output-path, or give the path of that folder")
+            if os.path.lexists(dataset_path + "_temp"):
+                # Saving there would keep its other files, or write through its links
+                raise ValueError(
+                    f"The dataset cannot be overwritten in place: {dataset_path}_temp is already there, maybe from an "
+                    f"earlier run that did not finish. Remove it, or use --output-path")
             input_folder, temp_folder = os.path.realpath(dataset_path), os.path.realpath(dataset_path + "_temp")
             if os.path.commonpath([input_folder, temp_folder]) == input_folder:
                 raise ValueError(
@@ -559,6 +564,7 @@ class DatasetProcessor:
         if os.path.abspath(output_path) == os.path.abspath(dataset_path):
             temp_path = dataset_path + "_temp"
             print(f"Saving to temporary location: {temp_path}...")
+            os.mkdir(temp_path)  # fails if something is there by now
             processed_dataset.save_to_disk(temp_path)
             
             print(f"Moving processed dataset back to {dataset_path}...")
