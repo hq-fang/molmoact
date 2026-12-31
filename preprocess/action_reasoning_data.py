@@ -458,6 +458,11 @@ class DatasetProcessor:
             lerobot_ds = LeRobotDataset(repo_id=dataset_path, episodes=episodes)
         else:
             lerobot_ds = LeRobotDataset(repo_id=dataset_path)
+        if in_place and not os.path.samefile(lerobot_ds.root, dataset_path):
+            # LeRobot looks for a relative path in its own home folder, not in the current directory
+            raise ValueError(
+                f"The dataset cannot be overwritten in place: it was loaded from {lerobot_ds.root}, not from the folder "
+                f"{dataset_path} in {os.getcwd()}. Use --output-path, or give the absolute path of the dataset")
         
         # Extract task mapping from metadata
         task_mapping = {}
