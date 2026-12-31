@@ -108,6 +108,29 @@ def test_overwrites_the_dataset_that_the_path_names(tmp_path, process):
     assert files(tmp_path / "away") == before
 
 
+@pytest.mark.parametrize("absolute", [False, True])
+@pytest.mark.parametrize("slash", ["", "/"])
+@pytest.mark.parametrize("output", [None, "", "/"])
+def test_stops_if_the_dataset_is_a_link(monkeypatch, tmp_path, process, absolute, slash, output):
+    link = tmp_path / "home" / "local" / "link"
+    link.symlink_to("test")
+    before = files(tmp_path)
+    monkeypatch.chdir(tmp_path / ("away" if absolute else "home"))
+    path = str(link) if absolute else "local/link"
+    with pytest.raises(ValueError, match="is a symbolic link to .*--output-path"):
+        process(path + slash, None if output is None else path + output)
+    assert process.frames == 0
+    assert link.is_symlink() and files(tmp_path) == before
+
+
+def test_overwrites_a_dataset_in_a_linked_folder(monkeypatch, tmp_path, process):
+    (tmp_path / "linked").symlink_to("home")
+    monkeypatch.chdir(tmp_path / "linked")
+    process(str(tmp_path / "linked" / NAME))
+    assert len(datasets.load_from_disk(str(tmp_path / "home" / NAME))) == 2
+    assert [p.name for p in (tmp_path / "home" / "local").iterdir()] == ["test"]
+
+
 def test_output_path_does_not_need_the_folder(monkeypatch, tmp_path, process):
     before = files(tmp_path / "home")
     monkeypatch.chdir(tmp_path / "away")

@@ -432,6 +432,11 @@ class DatasetProcessor:
                 raise ValueError(
                     f"The dataset cannot be overwritten in place from this directory: there is no folder "
                     f"{dataset_path} in {os.getcwd()}. Use --output-path to save the processed dataset somewhere else")
+            if os.path.islink(dataset_path):
+                # Python does not remove a folder through a link
+                raise ValueError(
+                    f"The dataset cannot be overwritten in place: {dataset_path} is a symbolic link to "
+                    f"{os.path.realpath(dataset_path)}. Use --output-path, or give the path of that folder")
             input_folder, temp_folder = os.path.realpath(dataset_path), os.path.realpath(dataset_path + "_temp")
             if os.path.commonpath([input_folder, temp_folder]) == input_folder:
                 raise ValueError(
