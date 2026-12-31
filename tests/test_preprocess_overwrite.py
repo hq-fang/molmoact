@@ -178,6 +178,16 @@ def test_does_not_use_a_temporary_folder_that_appears_meanwhile(tmp_path, proces
     assert files(tmp_path) == before
 
 
+def test_stops_if_another_dataset_would_be_replaced(monkeypatch, tmp_path, process):
+    shutil.copytree(tmp_path / "home" / NAME, tmp_path / "away" / NAME)
+    before = files(tmp_path)
+    monkeypatch.chdir(tmp_path / "away")
+    with pytest.raises(ValueError, match="it was loaded from .*--output-path"):
+        process(NAME)
+    assert process.frames == 0
+    assert files(tmp_path) == before
+
+
 def test_output_path_does_not_need_the_folder(monkeypatch, tmp_path, process):
     before = files(tmp_path / "home")
     monkeypatch.chdir(tmp_path / "away")
